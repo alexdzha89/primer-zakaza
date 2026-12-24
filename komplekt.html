@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'"><title>Контроль заказа</title>
+<style>
+*{box-sizing:border-box}body{max-width:1020px;margin:auto;background:#f3f5f7;color:#172e3c;font:16px/1.48 system-ui,sans-serif;padding:26px}header,.row,nav,.hero{display:flex;align-items:center;justify-content:space-between;gap:14px}header{font-weight:750;margin:0 0 20px}small,footer{font-size:14px;font-weight:450;color:#526677}.hero{background:#12354a;color:white;border-radius:22px;padding:27px 32px}.hero p{color:#d8e6ed;max-width:610px}.hero svg{width:170px;flex-shrink:0}h1{font-size:clamp(25px,3.8vw,36px);line-height:1.13;letter-spacing:-1px;margin:9px 0 12px}.hero b{color:#8ce5d2;font-size:14px}h2,p{margin:0}h2{font-size:21px;letter-spacing:-.5px}section{border:1px solid #dfe5eb;background:white;border-radius:18px;margin:14px 0;padding:22px}button,input,select{font:inherit;font-weight:600;background:white;color:#163f54;border:1px solid #becdd6;border-radius:9px;padding:8px 11px}button,select{cursor:pointer}button{font-size:14px}button:hover,input:focus,select:focus{border-color:#08786e}input{width:112px}select{max-width:100%}#list{margin:10px 0}.line{display:grid;grid-template-columns:1.4fr 1fr 1.2fr 1fr;align-items:center;gap:12px;padding:11px 6px;border-bottom:1px solid #e6eaed}.line small{display:block}.head{color:#546976;font-size:13px;font-weight:600}.flag{color:#9e4214;background:#fff0df}.good{color:#006955;background:#dcf7ee}.pill{font-size:14px;border-radius:9px;padding:7px 10px;font-weight:650;justify-self:start}#verdict{border-radius:13px;padding:15px 18px;font-size:17px;font-weight:650;margin-top:12px}#summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}#summary div{border-radius:12px;background:#edf3f7;padding:12px 16px}#summary b{display:block;font-size:23px;letter-spacing:-.5px}#out{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin-top:12px}nav{justify-content:start;flex-wrap:wrap;margin-top:16px}nav button:first-child{background:#007668;color:white;border-color:#007668}footer{margin-bottom:20px}#hint{margin-top:7px}#state{color:#006955}label{display:none}
+@media(max-width:700px){body{padding:12px;font-size:15px}header{margin-bottom:12px}section,.hero{padding:16px}.hero svg{display:none}.line{grid-template-columns:1fr 1fr;padding:12px 0;gap:8px}.head{display:none}.line>div:first-child{grid-column:1/-1}.line>div:last-child{grid-column:1/-1}label{display:block;color:#567;font-size:12px}.line select,.line input{width:100%}.row{flex-wrap:wrap}#summary{gap:5px}#summary div{padding:9px}#summary b{font-size:17px}small{font-size:13px}#summary small{font-size:12px}.pill{padding:4px 8px}#verdict{font-size:15px}nav{gap:7px}header small{white-space:nowrap}}
+@media print{nav,button,svg,footer{display:none!important}.hero,.hero p,.hero b{color:black}section{break-inside:avoid}}
+</style>
+<header><span>◩　Контроль заказа</span><small>Демо · условные данные</small></header>
+<div class="hero"><div><b id="brand"></b><h1 id="title"></h1><p id="lead"></p></div><svg viewBox="0 0 180 140" aria-hidden="true"><g stroke="#8ce5d2" fill="none" stroke-width="4" stroke-linejoin="round"><path d="M30 19Q50 40 70 19L95 39L83 65L74 57V110H25V57L15 65L4 39ZM109 16H162L172 123H146L136 52L125 123H99ZM109 29H162"/></g></svg></div>
+<section><div class="row"><h2 id="subtitle"></h2><button onclick="init()">Сбросить пример</button></div><p id="hint" class="muted"></p><div id="list"></div><small id="note"></small><div aria-live="polite"><div id="summary"></div><div id="verdict"></div></div></section>
+<section><h2 id="outtitle"></h2><p id="out"></p><nav><button id="copy" onclick="copyResult()">Скопировать текст</button><button onclick="window.print()">Печать / PDF</button><small id="state"></small></nav></section>
+<footer>Независимый пример для обсуждения. Все расчёты выполняются в браузере. Страница не передаёт данные и не создаёт заказ.</footer>
+<script>
+const cfg={"brand":"Пример для «Союзспецодежда»","title":"80 курток и 80 брюк. Почему готовы только 74 комплекта?","lead":"Для каждой размерной группы нужны куртка и брюки одного размера и роста. При одинаковых итогах по складу шести курткам не хватает пары.","subtitle":"Комплектация по размерам","hint":"Измените количество брюк. Программа пересчитает полные комплекты и остатки.","head":["Размер и рост","Куртки, шт.","Брюки, шт.","Комплектов"],"rows":[["48–50 / 170–176","Партия 01",24,18],["52–54 / 170–176","Партия 02",26,32],["52–54 / 182–188","Партия 03",20,20],["56–58 / 182–188","Партия 04",10,10]],"note":"Условный заказ. По условиям примера одна куртка и одни брюки одной размерной группы образуют комплект.","outtitle":"Задание на корректировку","begin":"Для комплектации 80 курток исправить подбор брюк.","key":"komplekt"}, $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}),delta=n=>(n>0?'+':'')+fmt(n)
+document.title=cfg.title+' · '+cfg.brand
+for(let k of ['brand','title','lead','subtitle','hint','note','outtitle'])$(k).textContent=cfg[k]
+function init(){
+ $('list').innerHTML='<div class="line head">'+cfg.head.map(x=>'<div>'+x+'</div>').join('')+'</div>'+cfg.rows.map(([name,desc,old,val,opts],i)=>'<div class="line"><div><strong>'+name+'</strong><small>'+desc+'</small></div><div><label>'+cfg.head[1]+'</label>'+ (typeof old==='number'?fmt(old):old)+'</div><div><label for="v'+i+'">'+cfg.head[2]+'</label>'+(opts?'<select id="v'+i+'" aria-label="'+name+'" onchange="calc()">'+opts.map(o=>'<option '+(o===val?'selected':'')+'>'+o+'</option>').join('')+'</select>':'<input id="v'+i+'" aria-label="'+name+'" type="number" min="0" max="1000000" step="1" value="'+val+'" oninput="calc()">')+'</div><div class="pill" id="r'+i+'"></div></div>').join('')
+ calc()
+}
+function result(stats,verdict,out,warn){
+ $('summary').innerHTML=stats.map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')
+ $('verdict').textContent=verdict;$('verdict').className=warn?'flag':'good';$('out').textContent=out;$('copy').disabled=!out
+}
+function calc(){
+ $('state').textContent=''
+ let v=cfg.rows.map((r,i)=>{let el=$('v'+i);$('r'+i).textContent='';$('r'+i).className='pill';return r[4]?el.value:el.valueAsNumber})
+ if(v.some(x=>typeof x==='number'&&(!Number.isInteger(x)||x<0||x>1000000)))return result([],'Введите целые значения от 0 до 1 000 000.','',true)
+ const mark=(i,t,b)=>{let el=$('r'+i);el.className='pill '+(b?'flag':'good');el.textContent=t},sum=a=>a.reduce((s,n)=>s+n,0),rows=cfg.rows,old=rows.map(r=>r[2]),total=sum(v)
+ let todo=[],stats,verdict,ok='Все проверенные поля совпадают.'
+if(cfg.key==='tara'){
+ let gap=v.map((n,i)=>n-old[i]-[40,30,20][i])
+ gap.forEach((g,i)=>{mark(i,delta(g)+' мм',g<0);if(g<0)todo.push(rows[i][0]+' — нужно минимум '+fmt(v[i]-g)+' мм, сейчас '+fmt(v[i])+' мм.')})
+ stats=[['Длина от','1 220 мм'],['Ширина от','590 мм'],['Высота от','450 мм']]
+ verdict='Не хватает места по осям — '+todo.length+'.';ok='По трём осям изделие с вкладышами помещается. Проверьте технологические зазоры.'
+}else if(cfg.key==='komplekt'){
+ let ready=sum(v.map((n,i)=>Math.min(n,old[i])))
+ v.forEach((n,i)=>{let diff=old[i]-n;mark(i,Math.min(n,old[i])+' из '+old[i],!!diff);if(diff)todo.push(rows[i][0]+' — '+(diff>0?'добавить ':'отложить ')+fmt(Math.abs(diff))+' шт.')})
+ stats=[['Брюки',fmt(total)],['Полных пар',ready],['Курток без пары',80-ready]]
+ verdict='Курток без брюк — '+(80-ready)+'. Лишних брюк — '+fmt(total-ready)+'.';ok='Готовы все 80 комплектов, остатка нет.'
+}else{
+ let count=0
+ v.forEach((n,i)=>{let d=n!==old[i];mark(i,d?'Уточнить':'Совпадает',d);if(d){count+=[50,40,30][i]||0;todo.push(rows[i][0]+' — указано «'+n+'», согласовано «'+old[i]+'».')}})
+ stats=[['Проверено',v.length],['Совпадает',v.length-todo.length],['Уточнить',todo.length]]
+ if(cfg.key==='znak')stats=[['Курток',120],['Совпадает',120-count],['На проверку',count]]
+ if(cfg.key==='okno')stats=[['Заказано замков',2],['В листе',v.filter(x=>x==='С замком').length],['Расхождений',todo.length]]
+ verdict='Перед передачей заказа нужно уточнить '+todo.length+' из '+v.length+' позиций.'
+}
+result(stats,todo.length?verdict:ok,todo.length?cfg.begin+'\n'+todo.join('\n'):ok,!!todo.length)
+}
+async function copyResult(){try{await navigator.clipboard.writeText($('out').textContent);$('state').textContent='Скопировано'}catch{let r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('state').textContent='Текст выделен. Скопируйте его.'}}
+init()
+</script></html>
