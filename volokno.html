@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'"><title>Расчёт закупки</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1000px;background:#f5f6f7;color:#192838;font:16px/1.48 system-ui,sans-serif;--a:#12556a;--b:#e3f2f7}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{font-weight:750;margin-bottom:20px}small,footer{font-size:14px;color:#51606e;font-weight:450}article{padding:27px;border-radius:20px;background:var(--a);color:white}article p{max-width:720px;opacity:.93}article b{font-size:14px}h1{font-size:clamp(25px,3vw,34px);line-height:1.13;letter-spacing:-.9px;margin:9px 0 12px}h2{font-size:19px;margin:0}p{margin:0}section{border:1px solid #dfe5e8;border-radius:18px;background:white;padding:20px;margin-top:14px}button,input,textarea{font:inherit;border:1px solid #b9c9d2;background:white;color:#193446;border-radius:9px;padding:8px 11px}button{cursor:pointer;font-size:14px;font-weight:650}input{width:116px;font-weight:600;text-align:right}input:focus,textarea:focus{outline:2px solid var(--a)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{border-top:5px solid var(--a)}label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:9px 0;font-size:15px}.need{margin:15px 0 0;background:white;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px;border-radius:14px}.need label{font-weight:650;margin:0;gap:12px}output{display:block}.money{font-weight:740;font-size:26px;letter-spacing:-.6px}.track{height:9px;background:#edf0f3;border-radius:10px;margin:8px 0;overflow:hidden}.track div{background:var(--a);height:100%;border-radius:10px}.result{background:var(--b);border:0}.result h2{color:var(--a);font-size:22px;margin-bottom:6px}#report{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}nav{justify-content:start;flex-wrap:wrap;margin-top:14px}nav button:first-child{background:var(--a);border-color:var(--a);color:white}footer{margin:15px 2px}textarea{width:100%;resize:vertical;margin-top:8px;line-height:1.6}.chip{padding:4px 9px;border-radius:7px;background:var(--b);font-size:13px;font-weight:650;color:var(--a)}.bad{color:#943415;background:#fff0dd}#detail{font-size:15px}.entry{padding:10px 0;border-bottom:1px solid #dae1e4}
+@media(max-width:670px){body{padding:12px;font-size:15px}article,section{padding:16px}.grid{grid-template-columns:1fr;gap:0}header{font-size:14px;flex-wrap:wrap;margin-bottom:10px}small{font-size:13px}input{width:97px}.need{padding:9px;flex-wrap:wrap}.need label{gap:6px}button{padding:8px}.money{font-size:22px}}
+@media print{button,nav{display:none}article,article p{color:black}section{break-inside:avoid}}
+</style>
+<header><span id="brand"></span><small>Независимая демонстрация</small></header>
+<article><b id="tag"></b><h1 id="title"></h1><p id="lead"></p></article>
+<main id="fields"></main><section class="result" aria-live="polite"><h2 id="decision"></h2><p id="detail"></p></section>
+<section><h2 id="reportTitle">Сводка для согласования</h2><output id="report"></output><nav><button id="copy" onclick="copyText()">Скопировать текст</button><button onclick="window.print()">Печать / PDF</button><small id="status"></small></nav></section>
+<footer id="foot"></footer>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}),rub=n=>fmt(n)+' ₽'
+async function copyText(){try{await navigator.clipboard.writeText($('report').textContent);$('status').textContent='Текст скопирован'}catch{let r=document.createRange();r.selectNodeContents($('report'));getSelection().removeAllRanges();getSelection().addRange(r);$('status').textContent='Текст выделен. Скопируйте его.'}}
+const [key,brand,tag,title,lead,need,qty,unit,measure,price,scale,A,B,note,a,b,mode]=["volokno","БФ «Коммунар»","Закупка макулатуры","Сколько стоит тонна с доставкой до фабрики?","Сравните две условные партии макулатуры одной марки и качества. Один поставщик снизил цену за тонну, но для его партии нужен дополнительный рейс.","Нужно, т",40,"рейсов","т","Цена за тонну, ₽","Тонн в машине",[12800,18,19000],[13200,20,17000],"Доставка оплачивается за каждый рейс. Последняя машина может быть загружена частично. Масса к приёмке равна отгруженной.","#3f5729","#edf3dc","trip"]
+document.title=brand+' · Расчёт закупки';document.body.style.setProperty('--a',a);document.body.style.setProperty('--b',b)
+for(let [k,v] of Object.entries({brand,tag,title,lead,foot:note+' Все поставщики и цены условные. Налоговые условия одинаковы. Расчёт выполняется в браузере без передачи данных.'}))$(k).textContent=v
+const input=(id,label,val,min=1)=>'<label>'+label+'<input id="'+id+'" type="number" step="1" min="'+min+'" max="10000000" value="'+val+'" oninput="calc()"></label>'
+function resetCalc(){
+ $('fields').innerHTML='<div class="need">'+input('qty',need,qty)+'<button onclick="resetCalc()">Сбросить</button></div><div class="grid">'+[A,B].map(([p,k,d],i)=>'<section class="card"><div class="row"><h2>Поставщик '+('АБ'[i])+'</h2><span class="chip" id="flag'+i+'"></span></div>'+input('p'+i,price,p)+input('k'+i,scale,k)+input('d'+i,mode==='trip'?'Доставка за рейс, ₽':'Доставка, ₽',d,0)+'<output class="money" id="m'+i+'"></output><div class="track"><div id="bar'+i+'"></div></div><small id="s'+i+'"></small></section>').join('')+'</div>'
+ calc()
+}
+function calc(){
+ $('status').textContent=''
+ let invalid=[...document.querySelectorAll('input')].some(el=>!el.value||!el.checkValidity())
+ $('copy').disabled=invalid
+ if(invalid){$('decision').textContent='Проверьте значения';$('detail').textContent='Введите целые положительные числа до 10 млн. Бесплатная доставка — 0.';$('report').textContent='';for(let i of [0,1]){for(let k of ['m','s','flag'])$(k+i).textContent='';$('bar'+i).style.width='0'}return}
+ let num=id=>$(id).valueAsNumber,n=num('qty'),q=mode==='time'?24:n
+ let opts=[0,1].map(i=>{
+ let p=num('p'+i),k=num('k'+i),d=num('d'+i),packs=Math.ceil(q/k),count=packs*k,goods=p*packs,ship=d,desc=packs+' '+unit+' · остаток '+fmt(count-q)+' '+measure,late=0
+ if(mode==='piece'){goods=p*count;desc='К оплате '+fmt(count)+' шт. · остаток '+fmt(count-q)+' шт.'}
+ if(mode==='trip'){ship=d*packs;goods=q*p;desc='Рейсов — '+packs+' · перевозка '+rub(ship)}
+ if(mode==='min'){count=Math.max(k,q);goods=count*p;desc='К оплате '+fmt(count)+' т · остаток '+fmt(count-q)+' т'}
+ if(mode==='time'){goods=p*q;late=Math.max(0,k-n);desc='Дней до поставки — '+k+(late?' · опоздание на '+late+' дн.':' · в срок')}
+ return {total:goods+ship,desc,late,i,name:'АБ'[i],goods,ship}
+ })
+ if(opts.some(o=>!Number.isSafeInteger(o.total))){$('decision').textContent='Слишком большая сумма';$('detail').textContent='Уменьшите значения.';$('report').textContent='';$('copy').disabled=true;for(let i of [0,1]){for(let k of ['m','s','flag'])$(k+i).textContent='';$('bar'+i).style.width='0'}return}
+ let eligible=opts.filter(o=>!o.late).sort((a,b)=>a.total-b.total),winner=eligible[0],diff=Math.abs(opts[0].total-opts[1].total),tie=eligible.length===2&&!diff
+ for(let o of opts){let i=o.i;$('m'+i).textContent=rub(o.total);$('s'+i).textContent=o.desc;$('bar'+i).style.width=100*o.total/Math.max(...opts.map(x=>x.total))+'%';$('flag'+i).className='chip'+(o.late?' bad':'');$('flag'+i).textContent=o.late?'Опоздание':tie?'Равная сумма':winner===o?'Выбор':'Вариант'}
+ let decision=!winner?'Оба предложения не укладываются в срок':tie?'Суммы равны':eligible.length===1?'В срок успевает только поставщик '+winner.name:'Поставщик '+winner.name+' дешевле на '+rub(diff)
+ let detail=!winner?'Уточните ближайшие даты отгрузки.':eligible.length===1?'Цена с доставкой за 24 шт. — '+rub(winner.total)+'. Второе предложение исключено по сроку.':'Сравниваем суммы счетов с доставкой. '+(mode==='trip'?'За тонну с доставкой — '+rub(winner.total/q)+'.':'Остатки учтены в оплачиваемом объёме.')
+ $('decision').textContent=decision;$('detail').textContent=detail
+ $('report').textContent=tag+' · '+fmt(q)+' '+measure+(mode==='time'?' · срок '+n+' дн.':'')+'\n'+opts.map(o=>o.name+' — '+rub(o.goods)+' + доставка '+rub(o.ship)+' = '+rub(o.total)+'. '+o.desc).join('\n')+'\n'+decision+'.'
+}
+resetCalc()
+</script></html>
